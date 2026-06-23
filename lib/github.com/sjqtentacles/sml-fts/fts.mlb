@@ -1,0 +1,6 @@
+$(SML_LIB)/basis/basis.mlb
+../sml-stemmer/stemmer.mlb
+../sml-invertedindex/invertedindex.sig
+../sml-invertedindex/invertedindex.sml
+fts.sig
+fts.sml
