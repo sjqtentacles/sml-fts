@@ -1,4 +1,6 @@
 package github.com/sjqtentacles/sml-fts
 
 require {
+  github.com/sjqtentacles/sml-invertedindex
+  github.com/sjqtentacles/sml-stemmer
 }
