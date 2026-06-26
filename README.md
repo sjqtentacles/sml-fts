@@ -2,10 +2,10 @@
 
 [![CI](https://github.com/sjqtentacles/sml-fts/actions/workflows/ci.yml/badge.svg)](https://github.com/sjqtentacles/sml-fts/actions/workflows/ci.yml)
 
-A small full-text search index for Standard ML. Tokenizes documents, applies
-**Porter stemming** (via `sml-stemmer`), and stores postings in an inverted
-index (`sml-invertedindex`) so single-term queries return the matching document
-ids.
+A small full-text search index for Standard ML. Analyzes documents
+(lowercasing, punctuation-stripping tokenization, and **Porter stemming** via
+`sml-stemmer`) and stores postings in an inverted index (`sml-invertedindex`),
+supporting single-term, boolean AND/OR, and phrase queries.
 
 ## API
 
@@ -15,21 +15,38 @@ Fts.search idx "quick"   (* [1, 3] *)
 Fts.search idx "dogs"    (* [2, 3] — query is stemmed: "dogs" -> "dog" *)
 ```
 
+- `analyze text` — the normalization pipeline (lowercase, split on
+  non-alphanumerics, Porter-stem). Applied identically to documents and queries.
 - `build docs` — index a list of `(docId, text)` pairs.
-- `search idx term` — stem the query term and return the ids of documents
-  containing it.
+- `search idx term` — single-term lookup; returns ids of documents containing it.
+- `searchAll idx q` — documents containing **all** of `q`'s terms (AND). An empty
+  query matches every indexed document.
+- `searchAny idx q` — documents containing **any** of `q`'s terms (OR). An empty
+  query matches nothing.
+- `searchPhrase idx q` — documents containing `q`'s terms as a contiguous,
+  in-order run.
 
-Both documents and queries pass through the same Porter stemmer, so
-`"dogs"` matches a document containing `"dog"`.
+```sml
+Fts.analyze "Quick, FOXES!"      (* ["quick", "fox"]  — lowercased, depunctuated, stemmed *)
+
+Fts.searchAll idx "quick dog"    (* [3]      — both terms *)
+Fts.searchAny idx "fox slow"     (* [1, 2]   — either term *)
+
+val phr = Fts.build [(1, "the quick brown fox"), (2, "a quick fox")]
+Fts.searchPhrase phr "quick brown"   (* [1] *)
+Fts.searchPhrase phr "quick fox"     (* [2] *)
+```
+
+Both documents and queries pass through the same analyzer, so `"Dogs!"` matches
+a document containing `"dog"`.
 
 ## Scope and limitations
 
-- **Single-term queries.** There is no boolean/phrase query language exposed
-  here (the underlying inverted index supports more, but `search` takes one
-  term). Multi-word strings are stemmed as a single token.
-- Whitespace tokenization only; no punctuation stripping, case folding beyond
-  the stemmer, or stop-word removal.
-- Returns matching document ids (no BM25/TF-IDF score is exposed by this facade).
+- Returns matching document ids only; no BM25/TF-IDF score is exposed by this
+  facade (use `sml-bm25` for ranking).
+- Tokenization splits on non-alphanumeric ASCII characters; there is no
+  stop-word removal, no Unicode-aware segmentation, and the Porter stemmer is
+  the `sml-stemmer` subset (e.g. `"running"` -> `"runn"`).
 
 ## Installing with smlpkg
 
@@ -60,10 +77,10 @@ sml.pkg
 Makefile
 lib/github.com/sjqtentacles/sml-fts/
   fts.sig
-  fts.sml      tokenize + stem + inverted-index search
+  fts.sml      analyze (tokenize + stem) + AND/OR/phrase search
   fts.mlb
 test/
-  test.sml     term search, absent terms, empty index, stemming
+  test.sml     term/all/any/phrase search, analyze, punctuation, stemming
 ```
 
 ## License
