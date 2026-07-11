@@ -40,6 +40,24 @@ Fts.searchPhrase phr "quick fox"     (* [2] *)
 Both documents and queries pass through the same analyzer, so `"Dogs!"` matches
 a document containing `"dog"`.
 
+## Example
+
+`make example` builds and runs [`examples/demo.sml`](examples/demo.sml), which
+tokenizes a string, builds an inverted index over a small in-memory corpus,
+and runs single-term, AND, OR, and phrase queries against it (output is
+byte-identical under MLton and Poly/ML):
+
+```
+FTS demo
+analyze "Quick Foxes running!" = [quick,foxe,runn]
+search "fox"              = [1,2]
+searchAll "quick fox"     = [1,2]
+searchAny "cat fox"       = [1,2]
+searchPhrase "lazy dog"   = [1]
+searchPhrase "lazy fox"   = [2]
+searchAll "" (empty query) = [1,2,3,4]
+```
+
 ## Scope and limitations
 
 - Returns matching document ids only; no BM25/TF-IDF score is exposed by this
