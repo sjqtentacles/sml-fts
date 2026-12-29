@@ -16,7 +16,8 @@ Fts.search idx "dogs"    (* [2, 3] — query is stemmed: "dogs" -> "dog" *)
 ```
 
 - `analyze text` — the normalization pipeline (lowercase, split on
-  non-alphanumerics, Porter-stem). Applied identically to documents and queries.
+  punctuation and spaces, Porter-stem). Applied identically to documents and
+  queries. A token the stemmer would erase (the `s` of `dog's`) is kept as is.
 - `build docs` — index a list of `(docId, text)` pairs.
 - `search idx term` — single-term lookup; returns ids of documents containing it.
 - `searchAll idx q` — documents containing **all** of `q`'s terms (AND). An empty
@@ -62,7 +63,10 @@ searchAll "" (empty query) = [1,2,3,4]
 
 - Returns matching document ids only; no BM25/TF-IDF score is exposed by this
   facade (use `sml-bm25` for ranking).
-- Tokenization splits on non-alphanumeric ASCII characters; there is no
+- Tokenization splits on non-alphanumeric ASCII characters and on Latin-1 and
+  General Punctuation (curly quotes, dashes, no-break space). Other UTF-8
+  characters stay in their word byte for byte, without case folding or
+  normalization, so text in a script without spaces is one term; there is no
   stop-word removal, no Unicode-aware segmentation, and the Porter stemmer is
   the `sml-stemmer` subset (e.g. `"running"` -> `"runn"`).
 

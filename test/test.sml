@@ -43,4 +43,25 @@ fun run () = let
   val () = checkIntList "phrase 'quick brown' -> [1]" ([1], F.searchPhrase phr "quick brown")
   val () = checkIntList "phrase 'quick fox' -> [2,3]" ([2,3], F.searchPhrase phr "quick fox")
   val () = checkIntList "phrase 'brown fox' -> [1]" ([1], F.searchPhrase phr "brown fox")
+
+  val () = section "tokens the stemmer would erase are kept"
+  val poss = F.build [(1,"the dog's bone"),(2,"dog bone"),(3,"cat")]
+  val () = checkStringList "possessive" (["dog","s"], F.analyze "dog's")
+  val () = checkStringList "s, ed, ing" (["s","ed","ing"], F.analyze "S ed ing")
+  val () = checkIntList "searchAll possessive" ([1], F.searchAll poss "dog's")
+  val () = checkIntList "searchPhrase possessive" ([1], F.searchPhrase poss "dog's bone")
+  val () = checkIntList "searchAny possessive" ([1,2], F.searchAny poss "dog's")
+  val () = checkIntList "dotted abbreviation" ([1], F.searchAll (F.build [(1,"U.S. law"),(2,"law")]) "U.S. law")
+  val () = checkIntList "query 'ing' is not match-all" ([], F.searchAll poss "ing")
+
+  val () = section "UTF-8 letters stay in terms"
+  val () = checkStringList "accented word is one term" (["na\195\175ve"], F.analyze "Na\195\175ve")
+  val () = checkIntList "accented search" ([1], F.search (F.build [(1,"na\195\175ve"),(2,"na ve")]) "na\195\175ve")
+  val () = checkIntList "non-ASCII searchAll is not match-all" ([], F.searchAll idx "\230\157\177\228\186\172")
+  val () = checkIntList "non-ASCII searchPhrase is not match-all" ([], F.searchPhrase idx "\230\157\177\228\186\172")
+  val () = checkStringList "curly quotes and dashes separate"
+             (["dog","s","quick","fox"], F.analyze "dog\226\128\153s \226\128\156quick\226\128\157\226\128\148fox\226\128\166")
+  val () = checkStringList "no-break space and guillemets separate"
+             (["a","b"], F.analyze "\194\171a\194\160b\194\187")
+  val () = checkStringList "truncated UTF-8 at end is kept" (["a\226\128"], F.analyze "a\226\128")
 in Harness.run () end end
