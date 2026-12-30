@@ -17,8 +17,11 @@ fun run () = let
   val () = section "analyze: lowercase + strip punctuation + stem"
   val () = checkStringList "lowercases" (["quick","fox"], F.analyze "Quick FOX")
   val () = checkStringList "strips punctuation" (["dog","cat"], F.analyze "dog, cat!")
-  val () = checkStringList "stems each token" (["dog","runn"], F.analyze "dogs running")
+  val () = checkStringList "stems each token" (["dog","run"], F.analyze "dogs running")
   val () = checkStringList "empty -> []" ([], F.analyze "   ")
+
+  val () = checkIntList "plural in -es" ([1], F.search (F.build [(1,"foxes"),(2,"box")]) "fox")
+  val () = checkIntList "short words are not cut to one letter" ([], F.search (F.build [(1,"red")]) "ring")
 
   val () = section "punctuation in indexed docs is matched"
   val pidx = F.build [(1,"Hello, World!"),(2,"goodbye world")]
@@ -55,7 +58,7 @@ fun run () = let
   val () = checkIntList "query 'ing' is not match-all" ([], F.searchAll poss "ing")
 
   val () = section "UTF-8 letters stay in terms"
-  val () = checkStringList "accented word is one term" (["na\195\175ve"], F.analyze "Na\195\175ve")
+  val () = checkStringList "accented word is one term" (["na\195\175v"], F.analyze "Na\195\175ve")
   val () = checkIntList "accented search" ([1], F.search (F.build [(1,"na\195\175ve"),(2,"na ve")]) "na\195\175ve")
   val () = checkIntList "non-ASCII searchAll is not match-all" ([], F.searchAll idx "\230\157\177\228\186\172")
   val () = checkIntList "non-ASCII searchPhrase is not match-all" ([], F.searchPhrase idx "\230\157\177\228\186\172")

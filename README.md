@@ -50,10 +50,10 @@ byte-identical under MLton and Poly/ML):
 
 ```
 FTS demo
-analyze "Quick Foxes running!" = [quick,foxe,runn]
-search "fox"              = [1,2]
+analyze "Quick Foxes running!" = [quick,fox,run]
+search "fox"              = [1,2,4]
 searchAll "quick fox"     = [1,2]
-searchAny "cat fox"       = [1,2]
+searchAny "cat fox"       = [1,2,4]
 searchPhrase "lazy dog"   = [1]
 searchPhrase "lazy fox"   = [2]
 searchAll "" (empty query) = [1,2,3,4]
@@ -65,10 +65,11 @@ searchAll "" (empty query) = [1,2,3,4]
   facade (use `sml-bm25` for ranking).
 - Tokenization splits on non-alphanumeric ASCII characters and on non-ASCII
   punctuation, symbols and emoji (curly quotes, dashes, no-break space, `€`,
-  `™`, arrows, CJK and fullwidth punctuation). Other UTF-8 characters stay in their word byte for byte, without case folding or
-  normalization, so text in a script without spaces is one term; there is no
-  stop-word removal, no Unicode-aware segmentation, and the Porter stemmer is
-  the `sml-stemmer` subset (e.g. `"running"` -> `"runn"`).
+  `™`, arrows, CJK and fullwidth punctuation). Other UTF-8 characters stay in
+  their word byte for byte, without case folding or normalization, so text in a
+  script without spaces is one term; there is no stop-word removal and no
+  Unicode-aware segmentation. Words are stemmed by `sml-stemmer`
+  (`"running"` -> `"run"`).
 
 ## Installing with smlpkg
 
