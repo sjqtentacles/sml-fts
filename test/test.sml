@@ -64,4 +64,19 @@ fun run () = let
   val () = checkStringList "no-break space and guillemets separate"
              (["a","b"], F.analyze "\194\171a\194\160b\194\187")
   val () = checkStringList "truncated UTF-8 at end is kept" (["a\226\128"], F.analyze "a\226\128")
+
+  val () = section "symbols, emoji and other punctuation separate"
+  fun splits name (want, text) = checkStringList name (want, F.analyze text)
+  val () = splits "byte order mark" (["hello","world"], "\239\187\191hello world")
+  val () = splits "trademark and euro" (["java","5"], "Java\226\132\162 5\226\130\172")
+  val () = splits "arrow" (["a","b"], "a\226\134\146b")
+  val () = splits "multiplication and division signs" (["3","4","5"], "3\195\1514\195\1835")
+  val () = splits "emoji" (["hello","x"], "hello\240\159\145\141x")
+  val () = splits "emoji joined by U+200D" (["hello"], "hello \240\159\145\169\226\128\141\240\159\146\187")
+  val () = splits "ideographic space and full stop" (["hello","world"], "hello\227\128\128world\227\128\130")
+  val () = splits "fullwidth exclamation mark" (["hi"], "hi\239\188\129")
+  val () = splits "U+200D inside a word is kept" (["a\226\128\141b"], "a\226\128\141b")
+  val () = splits "iteration mark U+3005 is a letter" (["\228\186\186\227\128\133"], "\228\186\186\227\128\133")
+  val () = splits "letters around the separators are kept"
+             (["\195\150\195\152","\226\176\128","\239\188\161"], "\195\150\195\152 \226\176\128 \239\188\161")
 in Harness.run () end end
