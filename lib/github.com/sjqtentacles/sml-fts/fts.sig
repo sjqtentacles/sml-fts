@@ -3,7 +3,11 @@ sig
   type index
 
   (* Tokenize text into lowercased, punctuation-stripped, Porter-stemmed terms.
-     The same normalization is applied to documents and queries. *)
+     The same normalization is applied to documents and queries. Terms are
+     never empty. Non-ASCII UTF-8 letters are kept in terms byte for byte (only
+     ASCII is lowercased). ASCII, Latin-1, CJK and fullwidth punctuation,
+     symbols (currency, arrows, trademark...), emoji and a byte order mark
+     separate terms. *)
   val analyze : string -> string list
 
   (* `build docs` indexes a list of (docId, text) pairs. *)
